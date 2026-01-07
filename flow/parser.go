@@ -6,44 +6,39 @@ import (
 	"io"
 )
 
+// Métodos responsáveis pelo parser
 type StreamReader interface {
 	Next() bool
-	Get() (*Item, error)
+	Get() (*BaseProduct, error)
 	Close() error
 }
 
+// Struct responsável pelo processo de streaming
 type xmlStreamReader struct {
 	decoder     *xml.Decoder
-	reader      io.ReadCloser
-	currentItem *Item
+	closer      io.Closer
+	currentItem *BaseProduct
 }
 
-type Item struct {
-	XMLName xml.Name `xml:"item"`
-	Content string   `xml:",chardata"`
-	Attr    string   `xml:"attr,attr"`
-}
-
-func New(reader io.ReadCloser) *xmlStreamReader {
-	decoder := xml.NewDecoder(reader)
-
+// Criação do Perser e retorno de um "objeto" que implementa a interface StreamReader
+func NewParser(reader io.ReadCloser) StreamReader {
 	return &xmlStreamReader{
-		decoder: decoder,
-		reader:  reader,
+		decoder: xml.NewDecoder(reader),
+		closer:  reader,
 	}
 }
 
 func (stream *xmlStreamReader) Next() bool {
 	for {
-		token, _ := stream.decoder.Token()
-		if token == nil {
+		token, err := stream.decoder.Token()
+		if token == nil || err == io.EOF {
 			return false
 		}
 
 		switch element := token.(type) {
 		case xml.StartElement:
-			if element.Name.Local == "item" {
-				var item Item
+			if element.Name.Local == "item" { //Busca a tag item
+				var item BaseProduct
 				if err := stream.decoder.DecodeElement(&item, &element); err != nil {
 					return false
 				}
@@ -54,50 +49,13 @@ func (stream *xmlStreamReader) Next() bool {
 	}
 }
 
-func (stream *xmlStreamReader) Close() error {
-	return stream.reader.Close()
-}
-
-func (stream *xmlStreamReader) Get() (*Item, error) {
+func (stream *xmlStreamReader) Get() (*BaseProduct, error) { // Metodo altera o ponteiro que armazena uma struct
 	if stream.currentItem == nil {
-		return nil, errors.New("No Item")
+		return nil, errors.New("nenhum item disponível, chame Next() primeiro")
 	}
 	return stream.currentItem, nil
 }
 
-//import (
-//	"encoding/xml"
-//	"fmt"
-//	"golang.org/x/net/html/charset"
-//	"io"
-//	"net/netip"
-//	"os"
-//)
-//
-//type XMLReader struct {
-//	fileName    *xml.Decoder
-//	elementName string
-//	f           io.Closer
-//}
-//
-//func NewXMLReader(file io.ReadCloser, n string) (*XMLReader, error) {
-//	p := &XMLReader{
-//		fileName:    xml.NewDecoder(file),
-//		elementName: n,
-//		f:           file.(io.Closer),
-//	}
-//
-//	p.fileName.CharsetReader = charset.NewReaderLabel
-//	p.fileName.Strict = true
-//	return p, nil
-//}
-//
-//func openFile(filName string) (*os.File, error) {
-//
-//	file, err := os.Open(filName)
-//	if err != nil {
-//		fmt.Println("Error opening file: ", err)
-//		return nil, err
-//	}
-//	return file, nil
-//}
+func (stream *xmlStreamReader) Close() error {
+	return stream.closer.Close()
+}
