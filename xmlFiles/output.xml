@@ -1,0 +1,30 @@
+<root>
+<product>
+  <sku>1001</sku>
+  <name>Camiseta Básica Branca - P</name>
+  <url>http://www.lojateste.com.br/camiseta-basica-branca</url>
+  <price>49.9</price>
+  <status>available</status>
+</product>
+<product>
+  <sku>1002</sku>
+  <name>Tênis Esportivo Running - 42</name>
+  <url>http://www.lojateste.com.br/tenis-esportivo</url>
+  <price>299</price>
+  <status>pre_order</status>
+</product>
+<product>
+  <sku>1003</sku>
+  <name>Smartphone Galaxy S25 Ultra 512GB com Câmera de 200MP e Tela AMOLED de 6.8 polegadas</name>
+  <url>http://www.lojateste.com.br/smartphone-galaxy</url>
+  <price>8999</price>
+  <status>unavailable</status>
+</product>
+<product>
+  <sku>1004</sku>
+  <name>Boneca de Pano</name>
+  <url>http://www.lojateste.com.br/boneca</url>
+  <price>0</price>
+  <status>available</status>
+</product>
+</root>
